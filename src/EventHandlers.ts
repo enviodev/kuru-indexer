@@ -1,29 +1,21 @@
 /*
  * Please refer to https://docs.envio.dev for a thorough guide on all Envio indexer features
  */
-import {
-  MarginAccount,
-  MarginAccount_Deposit,
-  MarginAccount_Withdrawal,
-  MonadDeployer,
-  MonadDeployer_PumpingTime,
-  Router,
-  Router_Initialized,
-  Router_MarketRegistered,
-  Router_OwnershipHandoverCanceled,
-  Router_OwnershipHandoverRequested,
-  Router_OwnershipTransferred,
-  Router_Upgraded,
-} from "generated";
+import { indexer, MarginAccount_Withdrawal, MonadDeployer_PumpingTime, Router_Initialized, Router_MarketRegistered, Router_OwnershipHandoverCanceled, Router_OwnershipHandoverRequested, Router_OwnershipTransferred, Router_Upgraded } from "envio";
 
-MarginAccount.Deposit.handler(async ({ event, context }) => {
+indexer.onEvent(
+  { contract: "MarginAccount", event: "Deposit" },
+  async ({ event, context }) => {
 
   // queue -> save the data
   // console.log(event.params.token);
 
-});
+}
+);
 
-MarginAccount.Withdrawal.handler(async ({ event, context }) => {
+indexer.onEvent(
+  { contract: "MarginAccount", event: "Withdrawal" },
+  async ({ event, context }) => {
 
   const amount = event.params.amount;
   const token = event.params.token;
@@ -46,9 +38,12 @@ MarginAccount.Withdrawal.handler(async ({ event, context }) => {
   };
 
   context.MarginAccount_Withdrawal.set(entity);
-});
+}
+);
 
-MonadDeployer.PumpingTime.handler(async ({ event, context }) => {
+indexer.onEvent(
+  { contract: "MonadDeployer", event: "PumpingTime" },
+  async ({ event, context }) => {
   const entity: MonadDeployer_PumpingTime = {
     id: `${event.chainId}_${event.block.number}_${event.logIndex}`,
     token: event.params.token,
@@ -59,22 +54,31 @@ MonadDeployer.PumpingTime.handler(async ({ event, context }) => {
   };
 
   context.MonadDeployer_PumpingTime.set(entity);
-});
+}
+);
 
-Router.Initialized.handler(async ({ event, context }) => {
+indexer.onEvent(
+  { contract: "Router", event: "Initialized" },
+  async ({ event, context }) => {
   const entity: Router_Initialized = {
     id: `${event.chainId}_${event.block.number}_${event.logIndex}`,
     version: event.params.version,
   };
 
   context.Router_Initialized.set(entity);
-});
+}
+);
 
-Router.MarketRegistered.contractRegister(async ({ event, context }) => {
-  context.addMarket(event.params.market)
-}, {preRegisterDynamicContracts: true});
+indexer.contractRegister(
+  { contract: "Router", event: "MarketRegistered" },
+  async ({ event, context }) => {
+  context.chain.Market.add(event.params.market)
+}
+);
 
-Router.MarketRegistered.handler(async ({ event, context }) => {
+indexer.onEvent(
+  { contract: "Router", event: "MarketRegistered" },
+  async ({ event, context }) => {
 
   const entity: Router_MarketRegistered = {
     id: `${event.chainId}_${event.block.number}_${event.logIndex}`,
@@ -92,27 +96,36 @@ Router.MarketRegistered.handler(async ({ event, context }) => {
   };
 
   context.Router_MarketRegistered.set(entity);
-});
+}
+);
 
-Router.OwnershipHandoverCanceled.handler(async ({ event, context }) => {
+indexer.onEvent(
+  { contract: "Router", event: "OwnershipHandoverCanceled" },
+  async ({ event, context }) => {
   const entity: Router_OwnershipHandoverCanceled = {
     id: `${event.chainId}_${event.block.number}_${event.logIndex}`,
     pendingOwner: event.params.pendingOwner,
   };
 
   context.Router_OwnershipHandoverCanceled.set(entity);
-});
+}
+);
 
-Router.OwnershipHandoverRequested.handler(async ({ event, context }) => {
+indexer.onEvent(
+  { contract: "Router", event: "OwnershipHandoverRequested" },
+  async ({ event, context }) => {
   const entity: Router_OwnershipHandoverRequested = {
     id: `${event.chainId}_${event.block.number}_${event.logIndex}`,
     pendingOwner: event.params.pendingOwner,
   };
 
   context.Router_OwnershipHandoverRequested.set(entity);
-});
+}
+);
 
-Router.OwnershipTransferred.handler(async ({ event, context }) => {
+indexer.onEvent(
+  { contract: "Router", event: "OwnershipTransferred" },
+  async ({ event, context }) => {
   const entity: Router_OwnershipTransferred = {
     id: `${event.chainId}_${event.block.number}_${event.logIndex}`,
     oldOwner: event.params.oldOwner,
@@ -120,13 +133,17 @@ Router.OwnershipTransferred.handler(async ({ event, context }) => {
   };
 
   context.Router_OwnershipTransferred.set(entity);
-});
+}
+);
 
-Router.Upgraded.handler(async ({ event, context }) => {
+indexer.onEvent(
+  { contract: "Router", event: "Upgraded" },
+  async ({ event, context }) => {
   const entity: Router_Upgraded = {
     id: `${event.chainId}_${event.block.number}_${event.logIndex}`,
     implementation: event.params.implementation,
   };
 
   context.Router_Upgraded.set(entity);
-});
+}
+);

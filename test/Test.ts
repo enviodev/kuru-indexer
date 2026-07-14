@@ -1,8 +1,5 @@
 import assert from "assert";
-import { 
-  TestHelpers,
-  MarginAccount_Deposit
-} from "generated";
+import { TestHelpers, MarginAccount_Deposit } from "envio";
 const { MockDb, MarginAccount } = TestHelpers;
 
 describe("MarginAccount contract Deposit event tests", () => {
